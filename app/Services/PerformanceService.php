@@ -72,6 +72,10 @@ class PerformanceService
                 'budget' => $this->budgetEffectiveness($progress, $budget),
             ]);
             $used = array_filter($components, fn ($v) => $v !== null);
+            // Dokumen akreditasi tidak terikat periode, jadi tidak cukup untuk menilai periode tanpa kegiatan.
+            if (array_keys($used) === ['document']) {
+                $used = [];
+            }
             $total = array_sum(array_intersect_key($weights, $used));
             $sum = array_sum(array_map(fn ($k) => $used[$k] * $weights[$k], array_keys($used)));
 

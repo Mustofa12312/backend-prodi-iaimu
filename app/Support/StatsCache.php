@@ -14,7 +14,9 @@ final class StatsCache
     {
         $version = Cache::get(self::VERSION, 0);
 
-        return Cache::remember("stats:{$version}:".today()->toDateString().":{$key}", $ttl, $callback);
+        return Cache::remember("stats:{$version}:".today()->toDateString().":{$key}", $ttl,
+            // Disimpan sebagai array murni: cache tidak memulihkan objek (serializable_classes = false).
+            fn () => json_decode(json_encode($callback(), JSON_THROW_ON_ERROR), true));
     }
 
     public static function flush(): void

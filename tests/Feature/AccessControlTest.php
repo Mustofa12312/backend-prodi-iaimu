@@ -2,7 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Models\AccreditationScheme;
 use App\Models\AuditLog;
+use App\Models\Field;
 use App\Models\Program;
 use App\Models\ProgramCategory;
 use App\Models\User;
@@ -149,6 +151,50 @@ class AccessControlTest extends IumsTestCase
     }
 
     /** Setiap endpoint daftar harus merespons untuk setiap peran tanpa galat server. */
+    public function test_master_data_endpoints_operate_on_their_own_table(): void
+    {
+        $field = Field::firstOrFail();
+        $cases = [
+            'organizational-units' => ['organizational_units', ['code' => 'LPM', 'name' => 'Penjaminan Mutu Uji']],
+            'positions' => ['organizational_positions', ['name' => 'Kepala Uji', 'level' => 'unit']],
+            'fields' => ['fields', ['code' => 'UJI', 'name' => 'Bidang Uji']],
+            'academic-periods' => ['academic_periods', ['name' => 'Ganjil Uji', 'year' => 2090, 'semester' => 'odd', 'starts_at' => '2090-09-01', 'ends_at' => '2091-01-31']],
+            'program-categories' => ['program_categories', ['name' => 'Kategori Uji', 'field_id' => $field->id]],
+            'document-categories' => ['document_categories', ['name' => 'Dokumen Uji']],
+        ];
+        $this->actingAs($this->admin);
+        foreach ($cases as $resource => [$table, $data]) {
+            $total = DB::table($table)->whereNull('deleted_at')->count();
+            $id = $this->postJson("/api/v1/$resource", $data)->assertCreated()->json('data.id');
+            $this->assertDatabaseHas($table, ['id' => $id, 'name' => $data['name']]);
+            $this->getJson("/api/v1/$resource?per_page=100")->assertOk()->assertJsonPath('meta.total', $total + 1)->assertJsonFragment(['name' => $data['name']]);
+            $this->putJson("/api/v1/$resource/$id", [...$data, 'name' => 'Berubah'])->assertOk()->assertJsonPath('data.name', 'Berubah');
+            $this->deleteJson("/api/v1/$resource/$id")->assertSuccessful();
+            $this->assertSoftDeleted($table, ['id' => $id]);
+        }
+        $this->assertNotSoftDeleted($field);
+    }
+
+    public function test_cached_dashboard_returns_the_same_data_as_the_first_response(): void
+    {
+        config(['cache.default' => 'database']);
+        $category = ProgramCategory::firstOrFail();
+        Program::create(['code' => 'PK-CACHE', 'name' => 'Program cache', 'program_category_id' => $category->id, 'field_id' => $category->field_id,
+            'faculty_id' => $this->facultyA->id, 'study_program_id' => $this->prodiA->id, 'year' => 2026, 'semester' => 'odd', 'start_date' => '2026-09-01',
+            'end_date' => '2026-12-01', 'status' => 'draft', 'created_by' => $this->kaprodiA->id]);
+        $url = '/api/v1/dashboard?year=2026&semester=odd';
+        $first = $this->actingAs($this->kaprodiA)->getJson($url)->assertOk()->assertJsonPath('data.program_statuses.draft', 1)->json();
+        $this->assertSame($first, $this->getJson($url)->assertOk()->json());
+    }
+
+    public function test_period_without_activity_has_no_score(): void
+    {
+        $scheme = AccreditationScheme::create(['name' => 'Uji', 'agency' => 'Uji', 'version' => '1', 'field_id' => Field::firstOrFail()->id, 'is_active' => true]);
+        $scheme->criteria()->create(['code' => 'C1', 'name' => 'Kriteria'])->elements()->create(['code' => 'C1.1', 'name' => 'Elemen']);
+        $this->actingAs($this->kaprodiA)->postJson('/api/v1/accreditation/initialize', ['study_program_id' => $this->prodiA->id, 'accreditation_scheme_id' => $scheme->id])->assertSuccessful();
+        $this->getJson("/api/v1/performance/scorecards/{$this->prodiA->id}?year=2030&semester=odd")->assertOk()->assertJsonPath('data.score', null)->assertJsonPath('data.components.document', 0);
+    }
+
     public function test_all_list_endpoints_respond_for_every_role(): void
     {
         $this->approvedProgram();

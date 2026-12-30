@@ -14,7 +14,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
-/** Data referensi sederhana; jenisnya ditentukan parameter rute {resource}. */
+/** Data referensi sederhana; jenisnya ditentukan segmen URL setelah api/v1. */
 class MasterDataController extends CrudController
 {
     private const RESOURCES = [
@@ -32,8 +32,9 @@ class MasterDataController extends CrudController
 
     public function __construct(Request $request)
     {
-        $this->resource = (string) $request->segment(4);
-        $this->model = self::RESOURCES[$this->resource] ?? Field::class;
+        // api/v1/{resource}; jenis tak dikenal dibiarkan tanpa model agar gagal, bukan menyentuh tabel lain.
+        $this->resource = (string) $request->segment(3);
+        $this->model = self::RESOURCES[$this->resource] ?? '';
         $this->with = $this->resource === 'program-categories' ? ['parent:id,name', 'field:id,name'] : [];
         $this->sorts = ['name'];
         $this->defaultSort = $this->resource === 'academic-periods' ? '-starts_at' : 'name';
