@@ -16,14 +16,23 @@ use Illuminate\Support\Facades\DB;
 class AuditController extends CrudController
 {
     protected string $model = Audit::class;
+
     protected string $viewPermission = 'quality_audits.view';
+
     protected string $managePermission = 'quality_audits.plan';
+
     protected string $writeScope = 'covers';
+
     protected array $with = ['plan:id,name,standards', 'faculty:id,name', 'studyProgram:id,name', 'leadAuditor:id,name', 'auditors:id,name'];
+
     protected array $detailWith = ['findings.followUps.pic:id,name'];
+
     protected array $search = ['title'];
+
     protected array $filters = ['stage', 'audit_plan_id', 'faculty_id', 'study_program_id'];
+
     protected array $sorts = ['scheduled_at', 'title'];
+
     protected string $defaultSort = '-scheduled_at';
 
     protected function rules(Request $request, ?Model $record): array

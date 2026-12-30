@@ -24,12 +24,19 @@ use Symfony\Component\HttpFoundation\Response;
 class ProgramController extends CrudController
 {
     protected string $model = Program::class;
+
     protected string $viewPermission = 'programs.view';
+
     protected string $managePermission = 'programs.manage';
+
     protected array $with = ['faculty:id,name', 'studyProgram:id,name', 'organizationalUnit:id,name', 'category:id,name,parent_id', 'responsible:id,name', 'pics:id,name', 'budget'];
+
     protected array $detailWith = ['targets', 'tasks.assignee:id,name', 'goals:id,code,description', 'budget.realizations', 'budget.allocations', 'documents.latestVersion', 'field:id,name'];
+
     protected array $search = ['name', 'code'];
+
     protected array $filters = ['year', 'semester', 'faculty_id', 'study_program_id', 'program_category_id', 'status', 'field_id'];
+
     protected array $sorts = ['name', 'code', 'start_date', 'end_date', 'progress', 'status', 'created_at'];
 
     /** Dikunci setelah disetujui; perubahan anggaran/target melalui pengajuan. */

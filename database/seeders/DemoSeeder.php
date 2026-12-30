@@ -7,6 +7,7 @@ use App\Models\AccreditationDocument;
 use App\Models\AccreditationScheme;
 use App\Models\Audit;
 use App\Models\AuditPlan;
+use App\Models\Evaluation;
 use App\Models\Event;
 use App\Models\Faculty;
 use App\Models\Field;
@@ -24,6 +25,7 @@ use App\Services\ProgressService;
 use App\Services\WorkflowEngine;
 use App\Support\Roles;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Artisan;
 use RuntimeException;
 
 /** Data fiktif untuk pengembangan dan demonstrasi. */
@@ -102,7 +104,7 @@ class DemoSeeder extends Seeder
                 $start = $now->copy()->addDays(3 + $index * 2)->setTime(9, 0);
                 $event = Event::create([...$unit, 'title' => "Rapat koordinasi prodi $code", 'location' => 'Ruang Rapat '.$facultyCode, 'organizer' => $name, 'starts_at' => $start, 'ends_at' => $start->copy()->addHours(2), 'responsible_id' => $head->id, 'created_by' => $head->id]);
                 $event->participants()->sync([$staff->id, $dekan->id]);
-                $evaluation = \App\Models\Evaluation::create([...$unit, 'title' => "Evaluasi tengah semester $code", 'type' => 'semester', 'year' => $year, 'semester' => $semester, 'score' => 66 + $index * 4, 'analysis' => 'Pelaksanaan program berjalan, dokumentasi perlu dilengkapi.', 'notes' => 'Lengkapi bukti pelaksanaan setiap program.', 'status' => 'final', 'evaluator_id' => $dekan->id]);
+                $evaluation = Evaluation::create([...$unit, 'title' => "Evaluasi tengah semester $code", 'type' => 'semester', 'year' => $year, 'semester' => $semester, 'score' => 66 + $index * 4, 'analysis' => 'Pelaksanaan program berjalan, dokumentasi perlu dilengkapi.', 'notes' => 'Lengkapi bukti pelaksanaan setiap program.', 'status' => 'final', 'evaluator_id' => $dekan->id]);
                 $evaluation->findings()->create(['description' => 'Sebagian bukti pelaksanaan belum terdokumentasi.', 'severity' => 'medium']);
                 app(FollowUpService::class)->fromSource($evaluation, $evaluation, 'evaluation', $dekan, ['description' => "Lengkapi dokumentasi program kerja $code", 'priority' => 'high', 'pic_id' => $staff->id, 'due_date' => $now->copy()->addDays($index * 6 - 5)]);
                 $index++;
@@ -113,7 +115,7 @@ class DemoSeeder extends Seeder
         $dekans->each(fn ($id) => $instruction->recipients()->create(['user_id' => $id]));
         $auditPlan = AuditPlan::create(['institution_id' => $institution->id, 'name' => "Audit Mutu Internal $year", 'year' => $year, 'standards' => ['Standar proses pembelajaran', 'Standar penilaian'], 'starts_at' => $now->copy()->addDays(10), 'ends_at' => $now->copy()->addDays(60)]);
         Audit::create(['audit_plan_id' => $auditPlan->id, 'study_program_id' => StudyProgram::where('code', 'PAI')->value('id'), 'field_id' => $field['AKD'], 'title' => 'AMI Prodi PAI', 'scheduled_at' => $now->copy()->addDays(14), 'lead_auditor_id' => $auditor->id]);
-        \Illuminate\Support\Facades\Artisan::call('iums:daily');
+        Artisan::call('iums:daily');
     }
 
     private function programs(StudyProgram $study, User $head, User $staff, User $dekan, array $names, $categories, $objectives, int $year, string $semester, int $index): void

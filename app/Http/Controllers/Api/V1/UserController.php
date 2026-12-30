@@ -17,11 +17,17 @@ use Illuminate\Validation\Rules\Password;
 class UserController extends CrudController
 {
     protected string $model = User::class;
+
     protected string $viewPermission = 'users.manage';
+
     protected string $managePermission = 'users.manage';
+
     protected array $with = ['roles:id,name', 'assignments.faculty:id,name', 'assignments.studyProgram:id,name', 'assignments.organizationalUnit:id,name', 'assignments.field:id,name', 'assignments.position:id,name'];
+
     protected array $search = ['name', 'email', 'employee_number'];
+
     protected array $sorts = ['name', 'email', 'last_login_at'];
+
     protected string $defaultSort = 'name';
 
     protected function filter(Builder $query, Request $request): void

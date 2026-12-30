@@ -5,11 +5,12 @@ namespace App\Rules;
 use App\Support\UnitAccess;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
+use Illuminate\Database\Eloquent\Model;
 
 /** Cegah penautan ke objek di luar kewenangan pengguna (IDOR lewat relasi). */
 class VisibleRecord implements ValidationRule
 {
-    /** @param class-string<\Illuminate\Database\Eloquent\Model> $model */
+    /** @param class-string<Model> $model */
     public function __construct(private readonly string $model) {}
 
     public function validate(string $attribute, mixed $value, Closure $fail): void

@@ -13,9 +13,13 @@ use Illuminate\Validation\Rule;
 class AccreditationSchemeController extends CrudController
 {
     protected string $model = AccreditationScheme::class;
+
     protected string $viewPermission = 'accreditation.view';
+
     protected string $managePermission = 'accreditation.template';
+
     protected array $with = ['criteria.elements'];
+
     protected array $search = ['name', 'agency'];
 
     protected function rules(Request $request, ?Model $record): array

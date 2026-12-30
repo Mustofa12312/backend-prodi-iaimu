@@ -41,7 +41,7 @@ class PerformanceService
 
         $indicators = $period($scope(IndicatorTarget::query()->with(['indicator', 'latestValidated'])))->get()
             ->groupBy($level)->map(fn ($rows) => $rows->map->achievement->filter(fn ($v) => $v !== null)
-                ->map(fn ($v) => min(100, $v))->avg());
+            ->map(fn ($v) => min(100, $v))->avg());
 
         $documents = $scope(AccreditationDocument::query())->groupBy($level)
             ->selectRaw("$level AS unit_id, 100.0 * COUNT(*) FILTER (WHERE status = 'valid') / COUNT(*) AS pct")

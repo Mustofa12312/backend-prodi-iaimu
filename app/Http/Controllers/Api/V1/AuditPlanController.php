@@ -11,10 +11,15 @@ use Illuminate\Http\Request;
 class AuditPlanController extends CrudController
 {
     protected string $model = AuditPlan::class;
+
     protected string $viewPermission = 'quality_audits.view';
+
     protected string $managePermission = 'quality_audits.plan';
+
     protected array $search = ['name'];
+
     protected array $filters = ['year'];
+
     protected string $defaultSort = '-year';
 
     protected function rules(Request $request, ?Model $record): array

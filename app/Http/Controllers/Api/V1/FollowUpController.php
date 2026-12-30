@@ -18,14 +18,23 @@ use Illuminate\Http\Resources\Json\JsonResource;
 class FollowUpController extends CrudController
 {
     protected string $model = FollowUp::class;
+
     protected string $viewPermission = 'follow_ups.view';
+
     protected string $managePermission = 'follow_ups.manage';
+
     protected string $writeScope = 'covers';
+
     protected array $with = ['faculty:id,name', 'studyProgram:id,name', 'organizationalUnit:id,name', 'pic:id,name', 'creator:id,name'];
+
     protected array $detailWith = ['evidence.latestVersion', 'verifier:id,name', 'recommendation:id,description'];
+
     protected array $search = ['title'];
+
     protected array $filters = ['status', 'priority', 'faculty_id', 'study_program_id', 'pic_id', 'source_type_label'];
+
     protected array $sorts = ['due_date', 'title', 'created_at'];
+
     protected string $defaultSort = 'due_date';
 
     public function __construct(private readonly Notifier $notifier) {}

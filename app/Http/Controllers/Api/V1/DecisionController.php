@@ -19,11 +19,17 @@ use Illuminate\Http\Request;
 class DecisionController extends CrudController
 {
     protected string $model = ExecutiveDecision::class;
+
     protected string $viewPermission = 'decisions.view';
+
     protected string $managePermission = 'decisions.manage';
+
     protected string $writeScope = 'covers';
+
     protected array $with = ['decider:id,name', 'responsible:id,name', 'faculty:id,name', 'studyProgram:id,name', 'instruction:id,title,status'];
+
     protected array $search = ['title', 'issue'];
+
     protected array $filters = ['status', 'priority'];
 
     protected function rules(Request $request, ?Model $record): array

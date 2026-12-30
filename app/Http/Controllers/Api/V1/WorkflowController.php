@@ -10,10 +10,15 @@ use Illuminate\Validation\Rule;
 class WorkflowController extends CrudController
 {
     protected string $model = Workflow::class;
+
     protected string $viewPermission = 'workflows.manage';
+
     protected string $managePermission = 'workflows.manage';
+
     protected array $with = ['steps', 'faculty:id,name'];
+
     protected array $search = ['name'];
+
     protected array $filters = ['subject_type'];
 
     protected function rules(Request $request, ?Model $record): array

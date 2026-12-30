@@ -13,12 +13,19 @@ use Illuminate\Validation\Rule;
 class IndicatorController extends CrudController
 {
     protected string $model = PerformanceIndicator::class;
+
     protected string $viewPermission = 'indicators.view';
+
     protected string $managePermission = 'indicators.manage';
+
     protected array $with = ['field:id,name', 'goal:id,code,description'];
+
     protected array $search = ['name', 'code'];
+
     protected array $filters = ['type', 'field_id'];
+
     protected array $sorts = ['code', 'name', 'type'];
+
     protected string $defaultSort = 'code';
 
     protected function rules(Request $request, ?Model $record): array

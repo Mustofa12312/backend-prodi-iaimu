@@ -16,13 +16,21 @@ use Illuminate\Http\Resources\Json\JsonResource;
 class EvaluationController extends CrudController
 {
     protected string $model = Evaluation::class;
+
     protected string $viewPermission = 'evaluations.view';
+
     protected string $managePermission = 'evaluations.manage';
+
     protected string $writeScope = 'covers';
+
     protected array $with = ['faculty:id,name', 'studyProgram:id,name', 'organizationalUnit:id,name', 'evaluator:id,name', 'program:id,name'];
+
     protected array $detailWith = ['findings', 'recommendations.followUps.pic:id,name'];
+
     protected array $search = ['title'];
+
     protected array $filters = ['year', 'semester', 'type', 'faculty_id', 'study_program_id', 'status'];
+
     protected array $sorts = ['title', 'score', 'created_at'];
 
     protected function rules(Request $request, ?Model $record): array

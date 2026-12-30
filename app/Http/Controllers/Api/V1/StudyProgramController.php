@@ -11,12 +11,19 @@ use Illuminate\Validation\Rule;
 class StudyProgramController extends CrudController
 {
     protected string $model = StudyProgram::class;
+
     protected string $viewPermission = 'organization.view';
+
     protected string $managePermission = 'organization.manage';
+
     protected array $with = ['faculty:id,name,code'];
+
     protected array $search = ['name', 'code'];
+
     protected array $filters = ['faculty_id'];
+
     protected array $sorts = ['name', 'code'];
+
     protected string $defaultSort = 'name';
 
     protected function query(): Builder

@@ -2,7 +2,4 @@
 
 namespace App\Models;
 
-class ReportSection extends BaseModel
-{
-
-}
+class ReportSection extends BaseModel {}

@@ -22,12 +22,19 @@ use Symfony\Component\HttpFoundation\Response;
 class ReportController extends CrudController
 {
     protected string $model = Report::class;
+
     protected string $viewPermission = 'reports.view';
+
     protected string $managePermission = 'reports.manage';
+
     protected array $with = ['faculty:id,name', 'studyProgram:id,name', 'field:id,name', 'creator:id,name', 'approver:id,name', 'archive'];
+
     protected array $detailWith = ['sections'];
+
     protected array $search = ['title', 'number'];
+
     protected array $filters = ['year', 'semester', 'type', 'status', 'faculty_id', 'study_program_id'];
+
     protected array $sorts = ['title', 'year', 'created_at'];
 
     public function __construct(private readonly ReportBuilder $builder, private readonly WorkflowEngine $workflow) {}

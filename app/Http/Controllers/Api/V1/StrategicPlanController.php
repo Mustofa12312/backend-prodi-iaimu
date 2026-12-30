@@ -15,9 +15,13 @@ use Illuminate\Validation\Rule;
 class StrategicPlanController extends CrudController
 {
     protected string $model = StrategicPlan::class;
+
     protected string $viewPermission = 'strategic.view';
+
     protected string $managePermission = 'strategic.manage';
+
     protected array $search = ['name'];
+
     protected string $defaultSort = '-year_start';
 
     protected function rules(Request $request, ?Model $record): array

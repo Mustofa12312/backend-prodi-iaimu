@@ -7,11 +7,17 @@ use App\Models\User;
 final class Roles
 {
     public const SUPER_ADMIN = 'super_admin';
+
     public const REKTOR = 'rektor';
+
     public const WAKIL_REKTOR = 'wakil_rektor';
+
     public const DEKAN = 'dekan';
+
     public const KAPRODI = 'kaprodi';
+
     public const OPERATOR = 'operator';
+
     public const AUDITOR = 'auditor';
 
     /** Jenjang struktural, dipakai untuk instruksi dan pelompatan langkah persetujuan. */

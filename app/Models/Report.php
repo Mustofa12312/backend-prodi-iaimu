@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Contracts\Approvable;
+use App\Jobs\ArchiveReport;
 use App\Models\Concerns\Auditable;
 use App\Models\Concerns\HasUnitScope;
 use Illuminate\Database\Eloquent\Builder;
@@ -10,7 +11,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use App\Jobs\ArchiveReport;
 
 class Report extends BaseModel implements Approvable
 {

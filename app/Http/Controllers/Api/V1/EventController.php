@@ -17,13 +17,21 @@ use Illuminate\Http\Resources\Json\JsonResource;
 class EventController extends CrudController
 {
     protected string $model = Event::class;
+
     protected string $viewPermission = 'events.view';
+
     protected string $managePermission = 'events.manage';
+
     protected array $with = ['faculty:id,name', 'studyProgram:id,name', 'organizationalUnit:id,name', 'responsible:id,name', 'program:id,name', 'participants:id,name'];
+
     protected array $detailWith = ['documents.latestVersion'];
+
     protected array $search = ['title', 'location'];
+
     protected array $filters = ['faculty_id', 'study_program_id', 'status', 'program_id'];
+
     protected array $sorts = ['starts_at', 'title'];
+
     protected string $defaultSort = 'starts_at';
 
     public function __construct(private readonly Notifier $notifier) {}

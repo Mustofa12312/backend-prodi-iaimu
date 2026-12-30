@@ -6,10 +6,10 @@ use App\Exceptions\BusinessRuleException;
 use App\Models\AcademicPeriod;
 use App\Models\DocumentCategory;
 use App\Models\Field;
+use App\Models\Institution;
 use App\Models\OrganizationalPosition;
 use App\Models\OrganizationalUnit;
 use App\Models\ProgramCategory;
-use App\Models\Institution;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -25,7 +25,9 @@ class MasterDataController extends CrudController
     private string $resource;
 
     protected string $viewPermission = 'organization.view';
+
     protected string $managePermission = 'settings.manage';
+
     protected array $search = ['name'];
 
     public function __construct(Request $request)

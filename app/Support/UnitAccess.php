@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Models\StudyProgram;
 use App\Models\User;
 use App\Models\UserUnitAssignment;
 use Illuminate\Database\Eloquent\Builder;
@@ -129,7 +130,7 @@ class UnitAccess
         }
         $faculties = $assignments->whereNull('study_program_id')->pluck('faculty_id')->filter();
 
-        return \App\Models\StudyProgram::query()
+        return StudyProgram::query()
             ->whereIn('faculty_id', $faculties)
             ->orWhereIn('id', $assignments->pluck('study_program_id')->filter())
             ->pluck('id')->all();
@@ -144,7 +145,7 @@ class UnitAccess
         }
 
         return $this->assignments($user)->pluck('faculty_id')->filter()
-            ->merge(\App\Models\StudyProgram::whereIn('id', $programs)->pluck('faculty_id'))
+            ->merge(StudyProgram::whereIn('id', $programs)->pluck('faculty_id'))
             ->unique()->values()->all();
     }
 

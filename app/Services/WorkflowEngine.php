@@ -12,6 +12,7 @@ use App\Models\User;
 use App\Models\Workflow;
 use App\Models\WorkflowInstance;
 use App\Support\Roles;
+use App\Support\UnitAccess;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -144,7 +145,7 @@ class WorkflowEngine
         return User::query()->with(['roles.permissions', 'assignments'])->where('is_active', true)
             ->whereKeyNot($instance->submitted_by)
             ->whereHas('roles', fn ($r) => $r->where('name', $approval->role_name))->get()
-            ->filter(fn (User $u) => app(\App\Support\UnitAccess::class)->covers($u, $instance))->values();
+            ->filter(fn (User $u) => app(UnitAccess::class)->covers($u, $instance))->values();
     }
 
     private function principalFor(Approval $approval, User $user): ?User

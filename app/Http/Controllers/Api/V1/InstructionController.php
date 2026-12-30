@@ -18,12 +18,19 @@ use Illuminate\Support\Facades\DB;
 class InstructionController extends CrudController
 {
     protected string $model = Instruction::class;
+
     protected string $viewPermission = 'instructions.view';
+
     protected string $managePermission = 'instructions.create';
+
     protected array $with = ['issuer:id,name', 'recipients.user:id,name'];
+
     protected array $detailWith = ['document.latestVersion', 'dispositions.from:id,name', 'recipients.disposition', 'recipients.evidence.latestVersion'];
+
     protected array $search = ['title', 'number'];
+
     protected array $filters = ['status', 'priority'];
+
     protected array $sorts = ['due_date', 'created_at'];
 
     public function __construct(private readonly Notifier $notifier) {}

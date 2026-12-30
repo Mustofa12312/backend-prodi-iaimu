@@ -19,12 +19,19 @@ use Illuminate\Support\Facades\DB;
 class IndicatorTargetController extends CrudController
 {
     protected string $model = IndicatorTarget::class;
+
     protected string $viewPermission = 'indicators.view';
+
     protected string $managePermission = 'indicators.target';
+
     protected array $with = ['indicator.goal:id,code,description', 'latestValidated', 'studyProgram:id,name', 'faculty:id,name', 'organizationalUnit:id,name', 'responsible:id,name'];
+
     protected array $detailWith = ['realizations.recorder:id,name', 'realizations.validator:id,name', 'realizations.document.latestVersion'];
+
     protected array $search = ['indicator.name', 'indicator.code'];
+
     protected array $filters = ['year', 'semester', 'faculty_id', 'study_program_id', 'performance_indicator_id'];
+
     protected array $sorts = ['target_value', 'year'];
 
     protected function filter(Builder $query, Request $request): void

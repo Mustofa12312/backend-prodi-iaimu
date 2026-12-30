@@ -8,6 +8,7 @@ use App\Models\AuditLog;
 use App\Support\Roles;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 
@@ -17,9 +18,11 @@ class RoleController extends Controller
     {
         $this->requirePermission('users.manage', 'roles.manage');
 
+        $counts = DB::table('model_has_roles')->groupBy('role_id')->selectRaw('role_id, COUNT(*) AS total')->pluck('total', 'role_id');
+
         return response()->json([
-            'data' => Role::with('permissions:id,name')->withCount('users')->orderBy('id')->get()
-                ->map(fn ($r) => ['id' => $r->id, 'name' => $r->name, 'users_count' => $r->users_count, 'permissions' => $r->permissions->pluck('name')]),
+            'data' => Role::with('permissions:id,name')->orderBy('id')->get()
+                ->map(fn ($r) => ['id' => $r->id, 'name' => $r->name, 'users_count' => $counts[$r->id] ?? 0, 'permissions' => $r->permissions->pluck('name')]),
             'permissions' => Permission::orderBy('name')->pluck('name'),
         ]);
     }

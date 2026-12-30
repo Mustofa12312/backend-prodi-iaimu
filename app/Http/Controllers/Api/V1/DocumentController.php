@@ -19,12 +19,19 @@ use Symfony\Component\HttpFoundation\Response;
 class DocumentController extends CrudController
 {
     protected string $model = Document::class;
+
     protected string $viewPermission = 'documents.view';
+
     protected string $managePermission = 'documents.upload';
+
     protected array $with = ['category:id,name', 'creator:id,name', 'latestVersion', 'faculty:id,name', 'studyProgram:id,name'];
+
     protected array $detailWith = ['versions.uploader:id,name'];
+
     protected array $search = ['title', 'description', 'folder'];
+
     protected array $filters = ['document_category_id', 'folder', 'faculty_id', 'study_program_id', 'documentable_type', 'status'];
+
     protected array $sorts = ['title', 'created_at', 'expires_at'];
 
     public function __construct(private readonly DocumentStore $store) {}

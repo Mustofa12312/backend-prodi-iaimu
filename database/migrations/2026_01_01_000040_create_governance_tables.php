@@ -2,7 +2,6 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
@@ -157,7 +156,7 @@ return new class extends Migration
             $t->foreignId('pic_id')->nullable()->constrained('users');
             $t->date('due_date')->index();
             $t->string('priority', 20)->default('medium');
-            $t->string('status', 20)->default('new')->index();
+            $t->string('status', 30)->default('new')->index();
             $t->text('completion_note')->nullable();
             $t->foreignId('evidence_document_id')->nullable()->constrained('documents')->nullOnDelete();
             $t->timestamp('escalated_at')->nullable();

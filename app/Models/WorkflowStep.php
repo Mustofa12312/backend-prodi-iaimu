@@ -2,7 +2,4 @@
 
 namespace App\Models;
 
-class WorkflowStep extends BaseModel
-{
-
-}
+class WorkflowStep extends BaseModel {}
