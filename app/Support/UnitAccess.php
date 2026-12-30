@@ -23,7 +23,7 @@ class UnitAccess
 
     public function isGlobal(User $user): bool
     {
-        return $user->hasPermissionTo('scope.global');
+        return $user->checkPermissionTo('scope.global');
     }
 
     /** @return Collection<int, UserUnitAssignment> */
@@ -50,7 +50,7 @@ class UnitAccess
         return $query->where(function (Builder $outer) use ($model, $user, $includeInvolved) {
             $outer->whereRaw('1 = 0');
 
-            if (! $user->hasPermissionTo('scope.assigned_only')) {
+            if (! $user->checkPermissionTo('scope.assigned_only')) {
                 foreach ($this->assignments($user) as $assignment) {
                     $outer->orWhere(function (Builder $q) use ($assignment, $model) {
                         foreach ($this->conditions($assignment) as $column => $value) {
@@ -77,7 +77,7 @@ class UnitAccess
         if ($this->isGlobal($user)) {
             return true;
         }
-        if ($user->hasPermissionTo('scope.assigned_only')) {
+        if ($user->checkPermissionTo('scope.assigned_only')) {
             return false;
         }
 
@@ -98,7 +98,7 @@ class UnitAccess
      */
     public function manages(User $user, Model $record): bool
     {
-        if ($user->hasPermissionTo('scope.manage_all')) {
+        if ($user->checkPermissionTo('scope.manage_all')) {
             return true;
         }
 
@@ -109,7 +109,7 @@ class UnitAccess
             return $this->covers($user, $record);
         }
 
-        return ! $user->hasPermissionTo('scope.assigned_only')
+        return ! $user->checkPermissionTo('scope.assigned_only')
             && $this->assignments($user)->contains(
                 fn ($a) => (int) $a->{$level} === (int) $record->{$level}
                     && ($level !== 'faculty_id' || $a->study_program_id === null)
