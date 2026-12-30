@@ -33,6 +33,7 @@ class AuditLog extends BaseModel
             'label' => $subject && method_exists($subject, 'auditLabel') ? Str::limit($subject->auditLabel(), 240) : null,
             'faculty_id' => $subject instanceof Faculty ? $subject->id : $value('faculty_id'),
             'study_program_id' => $subject instanceof StudyProgram ? $subject->id : $value('study_program_id'),
+            'organizational_unit_id' => $value('organizational_unit_id'),
             'field_id' => $value('field_id'),
             'old_values' => $old ?: null,
             'new_values' => $new ?: null,

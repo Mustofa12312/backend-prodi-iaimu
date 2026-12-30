@@ -90,6 +90,7 @@ return new class extends Migration
             // Tanpa foreign key: log tidak boleh ikut berubah ketika struktur organisasi berubah.
             $t->unsignedBigInteger('faculty_id')->nullable()->index();
             $t->unsignedBigInteger('study_program_id')->nullable()->index();
+            $t->unsignedBigInteger('organizational_unit_id')->nullable()->index();
             $t->unsignedBigInteger('field_id')->nullable();
             $t->json('old_values')->nullable();
             $t->json('new_values')->nullable();
