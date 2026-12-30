@@ -101,10 +101,11 @@ class AuthController extends Controller
 
     private function profile(User $user): array
     {
-        $user->load(['roles:id,name', 'assignments.faculty:id,name', 'assignments.studyProgram:id,name', 'assignments.organizationalUnit:id,name', 'assignments.field:id,name', 'assignments.position:id,name']);
+        $user->load(['institution:id,code,name,short_name', 'roles:id,name', 'assignments.faculty:id,name', 'assignments.studyProgram:id,name', 'assignments.organizationalUnit:id,name', 'assignments.field:id,name', 'assignments.position:id,name']);
 
         return [
             ...$user->only(['id', 'name', 'email', 'phone', 'employee_number']),
+            'institution' => $user->institution?->only(['id', 'code', 'name', 'short_name']),
             'roles' => $user->roles->pluck('name'),
             'primary_role' => $user->roles->sortByDesc(fn ($r) => $r->name === Roles::SUPER_ADMIN ? 99 : Roles::rankOf($r->name))->first()?->name,
             'permissions' => $user->getAllPermissions()->pluck('name')->values(),

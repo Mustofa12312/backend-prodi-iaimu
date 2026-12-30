@@ -63,7 +63,8 @@ class FoundationSeeder extends Seeder
             }
         }
 
-        $institution = Institution::query()->orderBy('id')->first() ?? Institution::create(['code' => 'MAIN', 'name' => config('iums.institution_name'), 'short_name' => mb_substr(config('iums.institution_name'), 0, 50)]);
+        $shortName = mb_substr((string) (config('iums.institution_short_name') ?: config('iums.institution_name')), 0, 50);
+        $institution = Institution::query()->orderBy('id')->first() ?? Institution::create(['code' => 'IAIMU', 'name' => config('iums.institution_name'), 'short_name' => $shortName]);
 
         foreach (['AKD' => 'Akademik', 'KEU' => 'Administrasi & Keuangan', 'KMH' => 'Kemahasiswaan & Kerja Sama'] as $code => $name) {
             Field::firstOrCreate(['code' => $code], ['name' => $name]);
