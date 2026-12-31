@@ -3,24 +3,22 @@
 <head>
 <meta charset="utf-8">
 <style>
-    @page { margin: 24mm 18mm 20mm; }
+    @page { margin: 22mm 18mm 20mm; }
     body { font-family: "DejaVu Sans", sans-serif; font-size: 9.5px; color: #1c2536; line-height: 1.5; }
-    h1 { font-size: 16px; margin: 14px 0 2px; }
-    h2 { font-size: 11.5px; color: #12305c; border-bottom: 1px solid #c9d3e2; padding-bottom: 3px; margin: 18px 0 7px; }
+    h1 { font-size: 15px; margin: 10px 0 4px; }
+    h2 { font-size: 11px; color: #12305c; border-bottom: 1px solid #c9d3e2; padding-bottom: 3px; margin: 16px 0 7px; }
     table { width: 100%; border-collapse: collapse; }
     .data th { background: #12305c; color: #fff; text-align: left; font-weight: normal; }
     .data th, .data td { padding: 4px 5px; border: 1px solid #d5dce7; vertical-align: top; }
     .data tr { page-break-inside: avoid; }
-    .head { border-bottom: 2px solid #12305c; padding-bottom: 8px; }
-    .head strong { font-size: 13px; }
     .meta td { padding: 2px 0; } .meta td:first-child { width: 130px; color: #5a6880; }
     .muted { color: #5a6880; } .sign td { width: 50%; text-align: center; padding-top: 16px; }
     footer { position: fixed; bottom: -12mm; left: 0; right: 0; font-size: 8px; color: #5a6880; }
 </style>
 </head>
 <body>
-<footer>{{ $report->number }} · Dibuat {{ $report->generated_at->format('d/m/Y H:i') }}</footer>
-<div class="head"><strong>{{ $institution?->name }}</strong><br><span class="muted">{{ $institution?->address }}</span></div>
+<footer>{{ $report->number }} · Dibuat {{ $report->generated_at->format('d/m/Y H:i') }}@if (! empty($letterhead['footer_note'])) · {{ $letterhead['footer_note'] }}@endif</footer>
+@include('partials.letterhead', ['letterhead' => $letterhead])
 <h1>{{ $report->title }}</h1>
 <table class="meta">
     <tr><td>Nomor</td><td>{{ $report->number }}</td></tr>

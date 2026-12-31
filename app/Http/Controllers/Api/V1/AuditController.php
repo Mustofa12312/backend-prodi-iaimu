@@ -7,11 +7,13 @@ use App\Models\Audit;
 use App\Models\FollowUp;
 use App\Services\FollowUpService;
 use App\Services\Notifier;
+use App\Services\ReportExporter;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\DB;
+use Symfony\Component\HttpFoundation\Response;
 
 class AuditController extends CrudController
 {
@@ -105,6 +107,17 @@ class AuditController extends CrudController
         });
 
         return response()->json(['data' => $followUp], 201);
+    }
+
+    public function export(int $id, ReportExporter $exporter): Response
+    {
+        $this->requirePermission('quality_audits.view');
+        $audit = $this->find($id);
+
+        return response($exporter->auditPdf($audit), 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => "attachment; filename=\"audit-mutu-{$audit->id}.pdf\"",
+        ]);
     }
 
     private function auditable(int $id): Audit

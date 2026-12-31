@@ -9,11 +9,13 @@ use App\Models\InstructionRecipient;
 use App\Models\User;
 use App\Rules\VisibleRecord;
 use App\Services\Notifier;
+use App\Services\ReportExporter;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\DB;
+use Symfony\Component\HttpFoundation\Response;
 
 class InstructionController extends CrudController
 {
@@ -173,6 +175,17 @@ class InstructionController extends CrudController
             $instruction->recipients()->create(['user_id' => $user->id, 'disposition_id' => $dispositionId]);
         }
         $this->notifier->send($new, 'instruction', $dispositionId ? 'Disposisi baru' : 'Instruksi baru', "{$instruction->title} — tenggat {$instruction->due_date->format('d/m/Y')}.", "/instructions/{$instruction->id}");
+    }
+
+    public function export(int $id, ReportExporter $exporter): Response
+    {
+        $this->requirePermission('instructions.view');
+        $instruction = $this->find($id);
+
+        return response($exporter->instructionPdf($instruction), 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => "attachment; filename=\"instruksi-{$instruction->id}.pdf\"",
+        ]);
     }
 
     /** @return array{Instruction, InstructionRecipient} */

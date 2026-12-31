@@ -29,6 +29,10 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
     Route::controller(V1\SettingController::class)->group(function () {
         Route::get('institutions', 'institutions');
         Route::put('institutions/{institution}', 'updateInstitution');
+        Route::get('letterhead', 'letterhead');
+        Route::put('letterhead', 'updateLetterhead');
+        Route::post('letterhead/logo', 'uploadLetterheadLogo')->middleware('throttle:uploads');
+        Route::delete('letterhead/logo', 'destroyLetterheadLogo');
         Route::get('settings', 'show');
         Route::put('settings', 'update');
         Route::get('lookups', 'lookups');
@@ -112,8 +116,10 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
         Route::controller(V1\AccreditationSchemeController::class)->group(function () {
             Route::get('criteria', 'criteria');
             Route::post('schemes/{id}/criteria', 'storeCriterion');
+            Route::put('criteria/{id}', 'updateCriterion');
             Route::delete('criteria/{id}', 'destroyCriterion');
             Route::post('criteria/{criterionId}/elements', 'storeElement')->whereNumber('criterionId');
+            Route::put('elements/{id}', 'updateElement');
             Route::delete('elements/{id}', 'destroyElement');
         });
         $crud('schemes', V1\AccreditationSchemeController::class);
@@ -129,6 +135,7 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
     });
 
     // Audit mutu internal
+    Route::get('quality-audits/{id}/export', [V1\AuditController::class, 'export']);
     Route::post('quality-audits/{id}/advance', [V1\AuditController::class, 'advance']);
     Route::post('quality-audits/{id}/findings', [V1\AuditController::class, 'storeFinding']);
     Route::post('quality-audits/{id}/findings/{findingId}/follow-ups', [V1\AuditController::class, 'followUp'])->whereNumber('findingId');
@@ -153,6 +160,7 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
     $crud('workflows', V1\WorkflowController::class);
 
     // Instruksi & keputusan
+    Route::get('instructions/{id}/export', [V1\InstructionController::class, 'export']);
     foreach (['respond', 'complete', 'verify', 'forward'] as $action) {
         Route::post("instructions/{id}/$action", [V1\InstructionController::class, $action]);
     }

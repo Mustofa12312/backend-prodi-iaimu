@@ -15,10 +15,12 @@ use App\Models\StrategicGoal;
 use App\Models\StudyProgram;
 use App\Models\SystemSetting;
 use App\Models\User;
+use App\Services\LetterheadService;
 use App\Services\PerformanceService;
 use App\Support\Roles;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class SettingController extends Controller
 {
@@ -66,6 +68,63 @@ class SettingController extends Controller
         }
 
         return $this->show();
+    }
+
+    public function letterhead(Request $request, LetterheadService $service): JsonResponse
+    {
+        $role = $request->query('role');
+        $unit = $request->query('unit');
+        $user = $role ? null : $this->user();
+
+        return response()->json(['data' => $service->resolve(null, $role ?: null, $unit ?: null, $user)]);
+    }
+
+    public function updateLetterhead(Request $request, LetterheadService $service): JsonResponse
+    {
+        $this->requirePermission('settings.manage');
+        $data = $request->validate([
+            'parent_organization' => 'nullable|string|max:200',
+            'institution_title' => 'nullable|string|max:200',
+            'address_line' => 'nullable|string|max:300',
+            'contact_line' => 'nullable|string|max:250',
+            'footer_note' => 'nullable|string|max:250',
+            'logo_position' => ['required', Rule::in(['left', 'center'])],
+            'border_style' => ['required', Rule::in(['double', 'single'])],
+            'accent_color' => ['required', 'regex:/^#[0-9a-fA-F]{6}$/'],
+            'uppercase_title' => 'required|boolean',
+            'show_unit_subhead' => 'required|boolean',
+            'role_subtitles' => 'required|array',
+            'role_subtitles.*' => 'nullable|string|max:120',
+        ]);
+        $current = $service->raw();
+        $merged = [
+            ...$current,
+            ...$data,
+            'role_subtitles' => [
+                ...$current['role_subtitles'],
+                ...array_map(fn ($v) => (string) ($v ?? ''), $data['role_subtitles']),
+            ],
+        ];
+        SystemSetting::updateOrCreate(['key' => LetterheadService::KEY], ['value' => $merged]);
+
+        return response()->json(['data' => $service->resolve(user: $this->user())]);
+    }
+
+    public function uploadLetterheadLogo(Request $request, LetterheadService $service): JsonResponse
+    {
+        $this->requirePermission('settings.manage');
+        $request->validate(['logo' => 'required|file|mimes:png,jpg,jpeg|max:2048']);
+        $service->storeLogo($request->file('logo'));
+
+        return response()->json(['data' => $service->resolve(user: $this->user())]);
+    }
+
+    public function destroyLetterheadLogo(LetterheadService $service): JsonResponse
+    {
+        $this->requirePermission('settings.manage');
+        $service->removeLogo();
+
+        return response()->json(['data' => $service->resolve(user: $this->user())]);
     }
 
     /** Pilihan formulir, sudah dibatasi pada kewenangan pengguna. */

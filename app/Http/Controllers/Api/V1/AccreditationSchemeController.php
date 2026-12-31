@@ -52,6 +52,30 @@ class AccreditationSchemeController extends CrudController
         return response()->json(['data' => AccreditationCriterion::findOrFail($criterionId)->elements()->create($data)], 201);
     }
 
+    public function updateCriterion(Request $request, int $id): JsonResponse
+    {
+        $this->requirePermission('accreditation.template');
+        $criterion = AccreditationCriterion::findOrFail($id);
+        $data = $request->validate([
+            'code' => 'required|string|max:30',
+            'name' => 'required|string|max:250',
+            'parent_id' => ['nullable', 'integer', Rule::notIn([$id]), Rule::exists('accreditation_criteria', 'id')->where('accreditation_scheme_id', $criterion->accreditation_scheme_id)],
+        ]);
+        $criterion->update($data);
+
+        return response()->json(['data' => $criterion]);
+    }
+
+    public function updateElement(Request $request, int $id): JsonResponse
+    {
+        $this->requirePermission('accreditation.template');
+        $element = AccreditationElement::findOrFail($id);
+        $data = $request->validate(['code' => 'required|string|max:30', 'name' => 'required|string|max:250', 'guidance' => 'nullable|string|max:3000']);
+        $element->update($data);
+
+        return response()->json(['data' => $element]);
+    }
+
     public function destroyCriterion(int $id): JsonResponse
     {
         $this->requirePermission('accreditation.template');
