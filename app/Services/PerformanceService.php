@@ -35,8 +35,8 @@ class PerformanceService
 
         $programs = $period($scope(Program::query()->official()))
             ->groupBy($level)->selectRaw("$level AS unit_id, AVG(progress) AS progress,
-                COUNT(*) FILTER (WHERE status = 'completed' OR end_date < CURRENT_DATE) AS due,
-                COUNT(*) FILTER (WHERE status = 'completed' AND completed_at <= end_date) AS on_time")
+                SUM(CASE WHEN status = 'completed' OR end_date < CURRENT_DATE THEN 1 ELSE 0 END) AS due,
+                SUM(CASE WHEN status = 'completed' AND completed_at <= end_date THEN 1 ELSE 0 END) AS on_time")
             ->toBase()->get()->keyBy('unit_id');
 
         $indicators = $period($scope(IndicatorTarget::query()->with(['indicator', 'latestValidated'])))->get()
@@ -44,12 +44,12 @@ class PerformanceService
             ->map(fn ($v) => min(100, $v))->avg());
 
         $documents = $scope(AccreditationDocument::query())->groupBy($level)
-            ->selectRaw("$level AS unit_id, 100.0 * COUNT(*) FILTER (WHERE status = 'valid') / COUNT(*) AS pct")
+            ->selectRaw("$level AS unit_id, 100.0 * SUM(CASE WHEN status = 'valid' THEN 1 ELSE 0 END) / COUNT(*) AS pct")
             ->toBase()->pluck('pct', 'unit_id');
 
         [$from, $to] = $this->range($year, $semester);
         $followUps = $scope(FollowUp::query())->whereBetween('due_date', [$from, $to])->groupBy($level)
-            ->selectRaw("$level AS unit_id, 100.0 * COUNT(*) FILTER (WHERE status = 'completed') / COUNT(*) AS pct")
+            ->selectRaw("$level AS unit_id, 100.0 * SUM(CASE WHEN status = 'completed' THEN 1 ELSE 0 END) / COUNT(*) AS pct")
             ->toBase()->pluck('pct', 'unit_id');
 
         $budgets = $scope(Budget::query()->whereNotNull('approved_amount')
