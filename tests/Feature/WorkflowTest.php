@@ -287,4 +287,58 @@ class WorkflowTest extends IumsTestCase
         $this->assertSame('late', $follow->fresh()->status);
         $this->assertTrue($this->pic->notifications()->where('data->title', 'Tindak lanjut terlambat')->exists());
     }
+
+    public function test_letterhead_configuration_exports_and_accreditation_updates(): void
+    {
+        Storage::fake('local');
+        $this->as($this->kaprodiA)->putJson('/api/v1/letterhead', [
+            'logo_position' => 'left', 'border_style' => 'double', 'accent_color' => '#12305c',
+            'uppercase_title' => true, 'show_unit_subhead' => true, 'role_subtitles' => ['kaprodi' => 'PRODI'],
+        ])->assertForbidden();
+
+        $this->as($this->admin)->putJson('/api/v1/letterhead', [
+            'parent_organization' => 'YAYASAN MIFTAHUL ULUM PAMEKASAN',
+            'institution_title' => 'Institut Agama Islam Miftahul Ulum Pamekasan',
+            'address_line' => 'Jl. Raya Pamekasan',
+            'contact_line' => 'Telp. 0324-123456',
+            'footer_note' => 'Dokumen Resmi IAIMU',
+            'logo_position' => 'left',
+            'border_style' => 'double',
+            'accent_color' => '#12305c',
+            'uppercase_title' => true,
+            'show_unit_subhead' => true,
+            'role_subtitles' => ['rektor' => 'REKTORAT', 'dekan' => 'DEKANAT', 'kaprodi' => 'PROGRAM STUDI'],
+        ])->assertOk()->assertJsonPath('data.resolved_title', 'INSTITUT AGAMA ISLAM MIFTAHUL ULUM PAMEKASAN');
+
+        $logo = UploadedFile::fake()->image('logo.png', 100, 100);
+        $this->post('/api/v1/letterhead/logo', ['logo' => $logo], ['Accept' => 'application/json'])
+            ->assertOk()
+            ->assertJsonPath('data.logo_data_uri', fn ($v) => is_string($v) && str_starts_with($v, 'data:image/png;base64,'));
+        $this->deleteJson('/api/v1/letterhead/logo')->assertOk()->assertJsonPath('data.logo_data_uri', null);
+
+        $this->as($this->dekanA)->getJson('/api/v1/letterhead')->assertOk()->assertJsonPath('data.resolved_subhead', 'DEKANAT — FAKULTAS A');
+
+        $schemeId = $this->as($this->admin)->postJson('/api/v1/accreditation/schemes', [
+            'name' => 'BAN-PT', 'agency' => 'BAN-PT', 'version' => '2026', 'field_id' => Field::value('id'),
+        ])->assertCreated()->json('data.id');
+        $criterionId = $this->postJson("/api/v1/accreditation/schemes/$schemeId/criteria", ['code' => 'C1', 'name' => 'Lama'])->assertCreated()->json('data.id');
+        $this->putJson("/api/v1/accreditation/criteria/$criterionId", ['code' => 'C1', 'name' => 'Visi Misi Baru'])->assertOk()->assertJsonPath('data.name', 'Visi Misi Baru');
+        $elementId = $this->postJson("/api/v1/accreditation/criteria/$criterionId/elements", ['code' => 'C1.1', 'name' => 'Elemen Lama'])->assertCreated()->json('data.id');
+        $this->putJson("/api/v1/accreditation/elements/$elementId", ['code' => 'C1.1', 'name' => 'Elemen Baru', 'guidance' => 'Panduan'])->assertOk()->assertJsonPath('data.name', 'Elemen Baru');
+
+        $planId = $this->as($this->rektor)->postJson('/api/v1/audit-plans', [
+            'name' => 'AMI 2026', 'year' => 2026, 'starts_at' => today()->toDateString(), 'ends_at' => today()->addMonth()->toDateString(),
+        ])->assertCreated()->json('data.id');
+        $auditId = $this->postJson('/api/v1/quality-audits', [
+            'audit_plan_id' => $planId, 'title' => 'AMI Prodi A', 'study_program_id' => $this->prodiA->id,
+            'scheduled_at' => today()->addDay()->toDateString(), 'lead_auditor_id' => $this->auditor->id,
+        ])->assertCreated()->json('data.id');
+        $this->get("/api/v1/quality-audits/$auditId/export")->assertOk()->assertHeader('content-type', 'application/pdf');
+
+        $instructionId = $this->as($this->rektor)->postJson('/api/v1/instructions', [
+            'title' => 'Surat Tugas', 'body' => 'Mohon laksanakan', 'priority' => 'medium',
+            'due_date' => today()->addWeek()->toDateString(), 'recipient_ids' => [$this->dekanA->id],
+        ])->assertCreated()->json('data.id');
+        $this->get("/api/v1/instructions/$instructionId/export")->assertOk()->assertHeader('content-type', 'application/pdf');
+    }
 }
