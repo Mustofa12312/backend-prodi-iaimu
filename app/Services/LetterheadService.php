@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Institution;
+use App\Models\SystemSetting;
 use App\Models\User;
 use App\Support\Roles;
 use Illuminate\Http\UploadedFile;
@@ -37,7 +38,7 @@ class LetterheadService
 
     public function raw(): array
     {
-        $saved = \App\Models\SystemSetting::read(self::KEY, []);
+        $saved = SystemSetting::read(self::KEY, []);
         $roleSubtitles = [
             ...self::DEFAULTS['role_subtitles'],
             ...(is_array($saved['role_subtitles'] ?? null) ? $saved['role_subtitles'] : []),
@@ -112,7 +113,7 @@ class LetterheadService
         $path = 'letterhead/logo-'.now()->format('YmdHis').'.'.$ext;
         Storage::disk('local')->put($path, $file->get());
         $config['logo_path'] = $path;
-        \App\Models\SystemSetting::updateOrCreate(['key' => self::KEY], ['value' => $config]);
+        SystemSetting::updateOrCreate(['key' => self::KEY], ['value' => $config]);
 
         return $path;
     }
@@ -124,7 +125,7 @@ class LetterheadService
             Storage::disk('local')->delete($config['logo_path']);
         }
         $config['logo_path'] = null;
-        \App\Models\SystemSetting::updateOrCreate(['key' => self::KEY], ['value' => $config]);
+        SystemSetting::updateOrCreate(['key' => self::KEY], ['value' => $config]);
     }
 
     public function logoDataUri(?string $path): ?string
