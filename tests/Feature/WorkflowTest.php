@@ -326,12 +326,13 @@ class WorkflowTest extends IumsTestCase
         $elementId = $this->postJson("/api/v1/accreditation/criteria/$criterionId/elements", ['code' => 'C1.1', 'name' => 'Elemen Lama'])->assertCreated()->json('data.id');
         $this->putJson("/api/v1/accreditation/elements/$elementId", ['code' => 'C1.1', 'name' => 'Elemen Baru', 'guidance' => 'Panduan'])->assertOk()->assertJsonPath('data.name', 'Elemen Baru');
 
+        $auditor = $this->makeUser('auditor');
         $planId = $this->as($this->rektor)->postJson('/api/v1/audit-plans', [
             'name' => 'AMI 2026', 'year' => 2026, 'starts_at' => today()->toDateString(), 'ends_at' => today()->addMonth()->toDateString(),
         ])->assertCreated()->json('data.id');
         $auditId = $this->postJson('/api/v1/quality-audits', [
             'audit_plan_id' => $planId, 'title' => 'AMI Prodi A', 'study_program_id' => $this->prodiA->id,
-            'scheduled_at' => today()->addDay()->toDateString(), 'lead_auditor_id' => $this->auditor->id,
+            'scheduled_at' => today()->addDay()->toDateString(), 'lead_auditor_id' => $auditor->id,
         ])->assertCreated()->json('data.id');
         $this->get("/api/v1/quality-audits/$auditId/export")->assertOk()->assertHeader('content-type', 'application/pdf');
 
