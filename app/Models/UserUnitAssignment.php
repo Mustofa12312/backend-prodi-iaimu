@@ -11,6 +11,13 @@ class UserUnitAssignment extends BaseModel
 
     protected $casts = ['starts_at' => 'date:Y-m-d', 'ends_at' => 'date:Y-m-d'];
 
+    public function auditLabel(): string
+    {
+        $unit = $this->studyProgram?->name ?? $this->faculty?->name ?? $this->organizationalUnit?->name ?? $this->field?->name ?? 'Institusi';
+
+        return ($this->user?->name ?? 'Pengguna').' — '.$unit;
+    }
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
