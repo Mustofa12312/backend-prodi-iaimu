@@ -14,6 +14,12 @@ class BackupDatabase extends Command
 
     public function handle(): int
     {
+        if (! function_exists('proc_open')) {
+            $this->warn('proc_open dinonaktifkan di PHP hosting; gunakan fitur Backup cPanel.');
+
+            return self::SUCCESS;
+        }
+
         $driver = config('database.default');
         $db = config("database.connections.$driver");
         $dir = storage_path('app/private/backups');
